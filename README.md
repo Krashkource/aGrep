@@ -29,6 +29,15 @@ You need Android Studio, or JDK 17 with the Android SDK and NDK.
 
 The APK is written to `build/outputs/apk/debug/`. The GitHub Actions workflow in `.github/workflows/build.yml` runs the same build and attaches the APK to each run.
 
+### Release signing
+
+Android only installs an update over an existing copy if both are signed with the same key. Add these repository secrets under **Settings > Secrets and variables > Actions**, and the workflow builds a signed release APK (`aGrep-release-apk`):
+
+- `KEYSTORE_BASE64`: a PKCS12 keystore containing a key with the alias `agrep`, encoded as base64
+- `KEYSTORE_PASSWORD`: the keystore password
+
+Without them, the workflow builds a debug APK signed with a temporary key. Never commit the keystore. Increase `versionCode` in `build.gradle` for each release.
+
 ## Changes from the original
 
 See [CHANGELOG.md](CHANGELOG.md).

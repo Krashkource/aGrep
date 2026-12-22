@@ -18,6 +18,28 @@ android {
         }
     }
 
+    // Release signing. The key is never stored in the repository: it comes from these
+    // environment variables, which the GitHub workflow fills from repository secrets.
+    def keystorePath = System.getenv('AGREP_KEYSTORE_FILE')
+    signingConfigs {
+        if (keystorePath) {
+            release {
+                storeFile file(keystorePath)
+                storeType 'PKCS12'
+                storePassword System.getenv('AGREP_KEYSTORE_PASSWORD')
+                keyAlias 'agrep'
+                keyPassword System.getenv('AGREP_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
     // The project keeps its original (Eclipse) directory layout
     sourceSets {
         main {

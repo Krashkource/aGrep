@@ -62,7 +62,7 @@ public class OptionActivity extends PreferenceActivity  {
             mPs.addPreference(pr);
         }
         {
-            // フォントサイズ
+            // Font size
             final ListPreference pr = new ListPreference(this);
             pr.setKey(Prefs.KEY_FONTSIZE);
             pr.setSummary(sp.getString(pr.getKey(), ""));

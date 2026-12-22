@@ -288,7 +288,7 @@ public class Search extends Activity implements GrepView.Callback
                 is = new BufferedInputStream( new FileInputStream( file ) , 65536 );
                 is.mark(65536);
 
-                //  文字コードの判定
+                //  Detect the character encoding
                 String encode = null;
                 try{
                     UniversalDetector detector = new UniversalDetector();

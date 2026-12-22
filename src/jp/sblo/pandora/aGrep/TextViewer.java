@@ -101,7 +101,7 @@ public class TextViewer extends Activity implements OnItemLongClickListener , On
                     is.mark(65536);
 
                     String encode = null;
-                    //  文字コードの判定
+                    //  Detect the character encoding
                     try{
                         UniversalDetector detector = new UniversalDetector();
                         try{
@@ -206,7 +206,7 @@ public class TextViewer extends Activity implements OnItemLongClickListener , On
         return true;
     }
 
-    // ビュワー呼び出し
+    // Open the external viewer
     private void openViewer( int line )
     {
         final Uri file = TextFileProvider.uriFor(this, mPath);
@@ -227,7 +227,7 @@ public class TextViewer extends Activity implements OnItemLongClickListener , On
     }
     @Override
     public void onItemClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {
-        // テキストのコピー
+        // Copy the text
         ClipboardManager cm = (ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
         TextView tv = (TextView)arg1;
         ClipData clip = ClipData.newPlainText("aGrep Text Viewer",tv.getText());

@@ -4,6 +4,10 @@ A grep-like text search app for Android. It searches the text files in the folde
 
 This is a modified version of [aGrep by Jiro (Aquamarine Networks)](https://github.com/jiro-aqua/aGrep), published by [Krashkource](https://github.com/Krashkource). It adds 64-bit support and works with current Android versions. Please report problems with this version here, not to the original author.
 
+## Download
+
+Get the latest APK from the [Releases page](https://github.com/Krashkource/aGrep/releases/latest). If you have the original aGrep or an earlier test build installed, uninstall it first, because it was signed with a different key.
+
 ## Requirements
 
 - Android 5.0 or later, 32-bit or 64-bit (ARM and x86)
@@ -36,7 +40,9 @@ Android only installs an update over an existing copy if both are signed with th
 - `KEYSTORE_BASE64`: a PKCS12 keystore containing a key with the alias `agrep`, encoded as base64
 - `KEYSTORE_PASSWORD`: the keystore password
 
-Without them, the workflow builds a debug APK signed with a temporary key. Never commit the keystore. Increase `versionCode` in `build.gradle` for each release.
+Without them, the workflow builds a debug APK signed with a temporary key. Never commit the keystore.
+
+To publish a release, increase `versionCode` and change `versionName` in `build.gradle`, add a section for the version to `CHANGELOG.md`, then push a matching tag such as `v2026.12`.
 
 ## Changes from the original
 

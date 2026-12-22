@@ -5,6 +5,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      type: ${{ steps.build.outputs.type }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -33,3 +35,30 @@ jobs:
         with:
           name: aGrep-${{ steps.build.outputs.type }}-apk
           path: build/outputs/apk/${{ steps.build.outputs.type }}/*.apk
+
+  # Pushing a tag such as v2026.12 publishes the signed APK as a GitHub release
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      BUILD_TYPE: ${{ needs.build.outputs.type }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the signing and version
+        run: |
+          [ "$BUILD_TYPE" = release ] || { echo "::error::The APK is not signed with the release key."; exit 1; }
+          grep -qF "versionName '${TAG#v}'" build.gradle || { echo "::error::Tag $TAG does not match versionName in build.gradle."; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          name: aGrep-release-apk
+          path: apk
+      - name: Publish
+        run: |
+          mv apk/*.apk "aGrep-${TAG#v}.apk"
+          awk -v v="## ${TAG#v}" 'index($0, "## ") == 1 { on = index($0, v) == 1; next } on' CHANGELOG.md > notes.md
+          gh release create "$TAG" "aGrep-${TAG#v}.apk" --verify-tag --title "aGrep ${TAG#v}" --notes-file notes.md

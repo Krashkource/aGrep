@@ -6,8 +6,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
@@ -29,7 +29,7 @@ jobs:
             ./gradlew --no-daemon assembleDebug assembleRelease
             echo "type=debug" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: aGrep-${{ steps.build.outputs.type }}-apk
           path: build/outputs/apk/${{ steps.build.outputs.type }}/*.apk

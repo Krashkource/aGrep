@@ -90,6 +90,10 @@ public class Prefs
         prefs.mIgnoreCase = sp.getBoolean(KEY_IGNORE_CASE, true );
 
         prefs.mFontSize = Integer.parseInt( sp.getString( KEY_FONTSIZE , "-1" ) );
+        if ( prefs.mFontSize <= 0 ){
+            // never chosen: a size of -1 makes text invisible on current Android
+            prefs.mFontSize = 16;
+        }
         prefs.mHighlightFg = sp.getInt( KEY_HIGHLIGHTFG , 0xFF000000 );
         prefs.mHighlightBg = sp.getInt( KEY_HIGHLIGHTBG , 0xFF00FFFF );
 
@@ -140,7 +144,7 @@ public class Prefs
 
     public void addRecent(Context context , String searchWord)
     {
-        // 書き出し
+        // Save
         final SharedPreferences rsp = context.getSharedPreferences(PREF_RECENT, Context.MODE_PRIVATE);
         Editor reditor = rsp.edit();
         reditor.putLong(searchWord, System.currentTimeMillis());
@@ -149,24 +153,24 @@ public class Prefs
 
     public List<String> getRecent(Context context)
     {
-        // ロード
+        // Load
         final SharedPreferences rsp = context.getSharedPreferences(PREF_RECENT, Context.MODE_PRIVATE);
         Map<String,?> all = rsp.getAll();
 
-        // ソート
+        // Sort
         List<Entry<String,?>> entries = new ArrayList<Entry<String,?>>(all.entrySet());
         Collections.sort(entries, new Comparator<Entry<String,?>>(){
             public int compare(Entry<String,?> e1, Entry<String,?> e2){
                 return ((Long)e2.getValue()).compareTo((Long)e1.getValue());
             }
         });
-        // 取り出し
+        // Extract the search words
         ArrayList<String> result = new ArrayList<String>();
         for (Entry<String,?> entry : entries) {
             result.add(entry.getKey());
         }
 
-        // 30個目以降は削除
+        // Delete everything after the 30 most recent
         final int MAX = 30;
         final int size = result.size();
         if ( size > MAX ){

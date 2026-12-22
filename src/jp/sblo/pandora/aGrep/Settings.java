@@ -113,6 +113,10 @@ public class Settings extends Activity {
         refreshDirList();
         refreshExtList();
 
+        if ( savedInstanceState == null && !StorageAccess.isGranted(this) ){
+            StorageAccess.showRequestDialog(this);
+        }
+
         ImageButton btnAddDir = (ImageButton) findViewById(R.id.adddir);
         ImageButton btnAddExt = (ImageButton) findViewById(R.id.addext);
 
@@ -121,7 +125,11 @@ public class Settings extends Activity {
             @Override
             public void onClick(View v)
             {
-                // ファイル選択画面呼び出し
+                if ( !StorageAccess.isGranted(mContext) ){
+                    StorageAccess.showRequestDialog(Settings.this);
+                    return;
+                }
+                // Open the directory selection screen
                 Intent intent = new Intent( mContext , FileSelectorActivity.class );
                 startActivityForResult(intent, REQUEST_CODE_ADDDIC);
             }
@@ -141,11 +149,11 @@ public class Settings extends Activity {
                 .setView(edtInput)
                 .setPositiveButton(R.string.label_OK, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int whichButton) {
-                        /* OKボタンをクリックした時の処理 */
+                        /* When the OK button is clicked */
 
                         String ext = edtInput.getText().toString();
                         if (ext != null && ext.length()>0 ) {
-                            // 二重チェック
+                            // Check for duplicates
                             for( CheckedString t : mPrefs.mExtList ){
                                 if ( t.string.equalsIgnoreCase(ext)){
                                     return;
@@ -159,10 +167,10 @@ public class Settings extends Activity {
                 })
                 .setNeutralButton(R.string.label_no_extension, new DialogInterface.OnClickListener(){
                     public void onClick(DialogInterface dialog, int whichButton) {
-                        /* 拡張子無しボタンをクリックした時の処理 */
+                        /* When the "No Extension" button is clicked */
 
                         String ext = "*";
-                        // 二重チェック
+                        // Check for duplicates
                         for( CheckedString t : mPrefs.mExtList ){
                             if ( t.string.equalsIgnoreCase(ext)){
                                 return;
@@ -258,11 +266,11 @@ public class Settings extends Activity {
 
         super.onActivityResult(requestCode, resultCode, data);
 
-        // ディレクトリ選択画面からの応答
+        // Result from the directory selection screen
         if (requestCode == REQUEST_CODE_ADDDIC && resultCode == RESULT_OK && data != null) {
             final String dirname = data.getExtras().getString(FileSelectorActivity.INTENT_FILEPATH );
             if (dirname != null && dirname.length()>0 ) {
-                // 二重チェック
+                // Check for duplicates
                 for( CheckedString t : mPrefs.mDirList ){
                     if ( t.string.equalsIgnoreCase(dirname)){
                         return;

@@ -1,48 +1,46 @@
 Universal Character Set Detector C Library
 
 
-1. これは何ですか？
+1. What is it?
 
-Mozillaのエンコーディング自動判別ライブラリである
-「universalchardet」を、Cライブラリにしたものです。
-universalchardetのオリジナルソースコードは、
+A port to C of "universalchardet", that is the encoding detector
+library of Mozilla.
+
+The original code of universalchardet is available at
 http://lxr.mozilla.org/seamonkey/source/extensions/universalchardet/
-で参照可能です。
 
 
-2. インストール方法
+2. Installation
 
-Visual Studio 2005の場合は、universalchardet.slnをご利用ください。
+To build an DLL on Windows, use universalchardet.sln (VS2005 Solution File).
 
-Linuxの場合は、Makefileをご利用ください。make installで、
+To install the library to an Linux system, use Makefile.
+"make && make install" will install files below.
 /usr/local/include/universalchardet.h
 /usr/local/lib/libuchardet.a
 /usr/local/lib/libuchardet.la
 /usr/local/lib/libuchardet.so
 /usr/local/lib/libuchardet.so.0
 /usr/local/lib/libuchardet.so.0.0.0
-がインストールされます。
 
 
-3. 利用方法
+3. API
 
-universalchardet.hをご覧ください。
-
-
-4. ライセンス
-
-Mozillaと同様、
-- Mozilla Public License 1.1
-- GNU General Public License 2.0
-- GNU Lesser General Public License 2.1
-のトリプルライセンスとします。
+See universalchardet.h.
 
 
-5. 文句等
+4. License
 
-universalchardet本体に関するご質問は、Mozillaのコミュニティへどうぞ。
-ライブラリ化に関することについては、
+The library is subject to the Mozilla Public License Version 1.1.
+Alternatively, the library may be used under the terms of either
+the GNU General Public License Version 2 or later, or the GNU
+Lesser General Public License 2.1 or later.
 
-武田光平 k-tak@void.in
 
-までどうぞ。
+5. Contacts
+
+If you have any question about the original source code,
+please consult with the Mozilla team. If you have a question about
+DLLization of universalchardet, feel free to email to
+k-tak@void.in (Kohei TAKETA).
+

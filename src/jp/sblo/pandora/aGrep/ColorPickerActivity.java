@@ -20,6 +20,10 @@ import android.widget.GridView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+/**
+ * Color picker ported from Jota+ (Text Editor) by Jiro, Aquamarine Networks,
+ * who added it to aGrep in April 2014.
+ */
 public class ColorPickerActivity extends Activity implements View.OnClickListener {
 
     static class ColorName{

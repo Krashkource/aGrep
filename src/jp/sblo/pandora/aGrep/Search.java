@@ -62,6 +62,13 @@ public class Search extends Activity implements GrepView.Callback
             Toast.makeText(getApplicationContext(), R.string.label_no_target_dir, Toast.LENGTH_LONG).show();
             startActivity( new Intent(this,Settings.class) );
             finish();
+            return;
+        }
+        if ( !StorageAccess.isGranted(this) ) {
+            Toast.makeText(getApplicationContext(), R.string.label_need_storage, Toast.LENGTH_LONG).show();
+            startActivity( new Intent(this,Settings.class) );
+            finish();
+            return;
         }
 
         mGrepView = (GrepView)findViewById(R.id.DicView01);
@@ -281,7 +288,7 @@ public class Search extends Activity implements GrepView.Callback
                 is = new BufferedInputStream( new FileInputStream( file ) , 65536 );
                 is.mark(65536);
 
-                //  文字コードの判定
+                //  Detect the character encoding
                 String encode = null;
                 try{
                     UniversalDetector detector = new UniversalDetector();

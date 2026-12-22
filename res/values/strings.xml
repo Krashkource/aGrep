@@ -50,4 +50,9 @@
   <string name="color_picker_input">Input Color code</string>
   <string name="color_picker_hint">Enter 6-digit hexadecimal</string>
 
+    <string name="label_need_storage_title">Storage access needed</string>
+    <string name="label_need_storage_message">aGrep needs access to your files so it can search them. Allow file access for aGrep on the next screen.</string>
+    <string name="label_need_storage">aGrep does not have file access yet.</string>
+    <string name="label_no_viewer">No app can open this file.</string>
+
 </resources>

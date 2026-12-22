@@ -31,11 +31,11 @@ public class FileSelectorActivity extends ListActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.fileselector);
 
-        // キャンセルの戻り値の指定
+        // Default result when the user cancels
         setResult(RESULT_CANCELED);
 
 //		Bundle extras = getIntent().getExtras();
-//		// 拡張子の取得
+//		// Get the extensions
 //		if (extras != null) {
 //			extension = (String[]) extras.get(INTENT_EXTENSION);
 //		}
@@ -48,7 +48,7 @@ public class FileSelectorActivity extends ListActivity {
             finish();
         }
         else{
-            // sdcardをカレントにしてリスト構築
+            // Start in the external storage directory and build the list
             m_strDirPath = Environment.getExternalStorageDirectory().getAbsolutePath();
             fillList();
             Toast.makeText(FileSelectorActivity.this, R.string.label_long_press , Toast.LENGTH_LONG).show();
@@ -59,26 +59,26 @@ public class FileSelectorActivity extends ListActivity {
                 @Override
                 public boolean onItemLongClick(AdapterView<?> adapter, View view, int position, long id)
                 {
-                    // リストアダプタから現在選択中のファイル名／ディレクトリ名を取得
+                    // Get the selected file or directory name from the list adapter
                     String strItem = (String) getListAdapter().getItem(position);
 
                     if (strItem.equals("..")) {
-                        // ディレクトリを1階層上がる場合
+                        // Go up one directory level
                         if (m_strDirPath.lastIndexOf("/") <= 0) {
-                            // ルートから1階層目の場合
+                            // One level below the root
                             m_strDirPath = m_strDirPath.substring(0, m_strDirPath
                                     .lastIndexOf("/") + 1);
                         } else {
-                            // ルートから2階層目以上の場合
+                            // Two or more levels below the root
                             m_strDirPath = m_strDirPath.substring(0, m_strDirPath
                                     .lastIndexOf("/"));
                         }
                         fillList();
                     } else  {
-                        // 応答に設定
+                        // Set the result
                         setResult(RESULT_OK, getIntent().putExtra(INTENT_FILENAME, strItem)
                                 .putExtra(INTENT_FILEPATH, m_strDirPath + "/" + strItem));
-                        // アクティビティの終了
+                        // Close the activity
                         finish();
                     }
                     return true;
@@ -95,51 +95,55 @@ public class FileSelectorActivity extends ListActivity {
     @Override
     protected void onListItemClick(ListView l, View v, int position, long id) {
         super.onListItemClick(l, v, position, id);
-        // リストアダプタから現在選択中のファイル名／ディレクトリ名を取得
+        // Get the selected file or directory name from the list adapter
         String strItem = (String) getListAdapter().getItem(position);
 
         if (strItem.equals("..")) {
-            // ディレクトリを1階層上がる場合
+            // Go up one directory level
             if (m_strDirPath.lastIndexOf("/") <= 0) {
-                // ルートから1階層目の場合
+                // One level below the root
                 m_strDirPath = m_strDirPath.substring(0, m_strDirPath
                         .lastIndexOf("/") + 1);
             } else {
-                // ルートから2階層目以上の場合
+                // Two or more levels below the root
                 m_strDirPath = m_strDirPath.substring(0, m_strDirPath
                         .lastIndexOf("/"));
             }
             fillList();
         } else if (strItem.substring(strItem.length() - 1).equals("/")) {
-            // ディレクトリに入る場合
+            // Enter a directory
             if (m_strDirPath.equals("/")) {
-                // ルートの場合
+                // At the root
                 m_strDirPath += strItem;
             } else {
-                // ルートから1階層目以上の場合
+                // One or more levels below the root
                 m_strDirPath = m_strDirPath + "/" + strItem;
             }
             m_strDirPath = m_strDirPath.substring(0, m_strDirPath.length() - 1);
             fillList();
         } else {
-//			// ファイルの場合は応答に設定
+//			// For a file, set it as the result
 //			setResult(RESULT_OK, getIntent().putExtra(INTENT_FILENAME, strItem)
 //					.putExtra(INTENT_FILEPATH, m_strDirPath + "/" + strItem));
-//			// アクティビティの終了
+//			// Close the activity
 //			finish();
         }
     }
 
 
-    // ファイルリスト構築
+    // Build the file list
     private void fillList() {
         File[] files = new File(m_strDirPath).listFiles();
+        if (files == null) {
+            // Android hides /storage and its parents: offer the way to each volume instead
+            files = StorageAccess.listTowardsVolumes(this, m_strDirPath);
+        }
         if (files == null) {
             Toast.makeText(FileSelectorActivity.this, R.string.label_unable_access, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // ディレクトリ→大文字小文字無視で名前順になるようにソート
+        // Sort directories first, then by name ignoring case
         Arrays.sort(files, new Comparator<File>() {
             @Override
             public int compare(File object1, File object2) {
@@ -157,25 +161,25 @@ public class FileSelectorActivity extends ListActivity {
             }
         });
 
-        // カレントディレクトリ名をTextViewに設定
+        // Show the current directory name in the TextView
         TextView txtDirName = (TextView) findViewById(R.id.txtDirName);
         txtDirName.setText(m_strDirPath);
 
         ArrayList<String> items = new ArrayList<String>();
 
-        // ルートじゃない場合は、階層を上がれるように".."をArrayListの先頭に設定
+        // Unless at the root, put ".." first in the ArrayList so the user can go up
         if (!m_strDirPath.equals("/")) {
             items.add("..");
         }
 
-        // ディレクトリのみArrayListに追加する
+        // Add only directories to the ArrayList
         for (File file : files) {
             if (file.isDirectory()) {
                 items.add(file.getName() + "/");
             }
         }
 
-        // ArrayListをListActivityに設定する
+        // Set the ArrayList on the ListActivity
         ArrayAdapter<String> fileList = new ArrayAdapter<String>(this,
                 R.layout.file_row, items);
         setListAdapter(fileList);

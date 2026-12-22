@@ -49,4 +49,9 @@
     <string name="color_picker_input">カラーコード入力</string>
     <string name="color_picker_hint">16進数6桁で入力してください</string>
 
+    <string name="label_need_storage_title">ストレージへのアクセス許可</string>
+    <string name="label_need_storage_message">ファイルを検索するには、ストレージへのアクセス許可が必要です。次の画面でaGrepに許可してください。</string>
+    <string name="label_need_storage">ストレージへのアクセスが許可されていません。</string>
+    <string name="label_no_viewer">このファイルを開けるアプリがありません。</string>
+
 </resources>

@@ -42,7 +42,7 @@ Android only installs an update over an existing copy if both are signed with th
 
 Without them, the workflow builds a debug APK signed with a temporary key. Never commit the keystore.
 
-To publish a release, increase `versionCode` and change `versionName` in `build.gradle`, add a section for the version to `CHANGELOG.md`, then push a matching tag such as `v2026.12`.
+To publish a release, increase `versionCode` and change `versionName` in `build.gradle`, add a section for the version to `CHANGELOG.md`, then create a release on GitHub with a matching tag such as `v2026.12`. The workflow attaches the APK and fills in the notes.
 
 ## Changes from the original
 

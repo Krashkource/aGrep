@@ -113,6 +113,10 @@ public class Settings extends Activity {
         refreshDirList();
         refreshExtList();
 
+        if ( savedInstanceState == null && !StorageAccess.isGranted(this) ){
+            StorageAccess.showRequestDialog(this);
+        }
+
         ImageButton btnAddDir = (ImageButton) findViewById(R.id.adddir);
         ImageButton btnAddExt = (ImageButton) findViewById(R.id.addext);
 
@@ -121,6 +125,10 @@ public class Settings extends Activity {
             @Override
             public void onClick(View v)
             {
+                if ( !StorageAccess.isGranted(mContext) ){
+                    StorageAccess.showRequestDialog(Settings.this);
+                    return;
+                }
                 // ファイル選択画面呼び出し
                 Intent intent = new Intent( mContext , FileSelectorActivity.class );
                 startActivityForResult(intent, REQUEST_CODE_ADDDIC);

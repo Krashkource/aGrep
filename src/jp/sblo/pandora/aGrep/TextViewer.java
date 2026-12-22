@@ -14,6 +14,7 @@ import org.mozilla.universalchardet.UniversalDetector;
 
 import android.app.ActionBar;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -189,16 +190,8 @@ public class TextViewer extends Activity implements OnItemLongClickListener , On
     {
         int id = item.getItemId();
         if (id == R.id.menu_viewer) {
-            // ビュワー呼び出し
-            Intent intent = new Intent();
-            intent.setAction(Intent.ACTION_VIEW);
-            if ( mPrefs.addLineNumber ){
-                TextPreview textPreview = (TextPreview)findViewById(R.id.TextPreview);
-                intent.setDataAndType(Uri.parse("file://" + mPath + "?line=" + textPreview.getFirstVisiblePosition() ), "text/plain");
-            }else{
-                intent.setDataAndType(Uri.parse("file://" + mPath), "text/plain");
-            }
-            startActivity(intent);
+            TextPreview textPreview = (TextPreview)findViewById(R.id.TextPreview);
+            openViewer( 1 + textPreview.getFirstVisiblePosition() );
             return true;
         }else if ( id == android.R.id.home ){
             finish();
@@ -209,17 +202,28 @@ public class TextViewer extends Activity implements OnItemLongClickListener , On
 
     @Override
     public boolean onItemLongClick(AdapterView<?> arg0, View arg1, int position, long arg3) {
-        // ビュワー呼び出し
-        Intent intent = new Intent();
-        intent.setAction(Intent.ACTION_VIEW);
-        if ( mPrefs.addLineNumber ){
-//            TextPreview textPreview = (TextPreview)findViewById(R.id.TextPreview);
-            intent.setDataAndType(Uri.parse("file://" + mPath + "?line=" + (1+position) ), "text/plain");
-        }else{
-            intent.setDataAndType(Uri.parse("file://" + mPath), "text/plain");
-        }
-        startActivity(intent);
+        openViewer( 1 + position );
         return true;
+    }
+
+    // ビュワー呼び出し
+    private void openViewer( int line )
+    {
+        final Uri file = TextFileProvider.uriFor(this, mPath);
+        Uri target = file;
+        if ( mPrefs.addLineNumber ){
+            target = file.buildUpon().appendQueryParameter("line", String.valueOf(line)).build();
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(target, "text/plain");
+        // Also grant the address without "?line=", for viewers that strip it
+        intent.setClipData(ClipData.newRawUri("", file));
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.label_no_viewer, Toast.LENGTH_LONG).show();
+        }
     }
     @Override
     public void onItemClick(AdapterView<?> arg0, View arg1, int arg2, long arg3) {

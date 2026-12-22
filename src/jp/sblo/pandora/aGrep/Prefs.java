@@ -90,6 +90,10 @@ public class Prefs
         prefs.mIgnoreCase = sp.getBoolean(KEY_IGNORE_CASE, true );
 
         prefs.mFontSize = Integer.parseInt( sp.getString( KEY_FONTSIZE , "-1" ) );
+        if ( prefs.mFontSize <= 0 ){
+            // never chosen: a size of -1 makes text invisible on current Android
+            prefs.mFontSize = 16;
+        }
         prefs.mHighlightFg = sp.getInt( KEY_HIGHLIGHTFG , 0xFF000000 );
         prefs.mHighlightBg = sp.getInt( KEY_HIGHLIGHTBG , 0xFF00FFFF );
 

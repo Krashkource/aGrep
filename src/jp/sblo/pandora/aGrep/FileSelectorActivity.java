@@ -135,6 +135,10 @@ public class FileSelectorActivity extends ListActivity {
     private void fillList() {
         File[] files = new File(m_strDirPath).listFiles();
         if (files == null) {
+            // Android hides /storage and its parents: offer the way to each volume instead
+            files = StorageAccess.listTowardsVolumes(this, m_strDirPath);
+        }
+        if (files == null) {
             Toast.makeText(FileSelectorActivity.this, R.string.label_unable_access, Toast.LENGTH_SHORT).show();
             return;
         }
